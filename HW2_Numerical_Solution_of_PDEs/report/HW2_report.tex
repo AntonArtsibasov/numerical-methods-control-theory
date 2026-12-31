@@ -1,0 +1,251 @@
+\documentclass{article}
+\usepackage[russian]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[left=30mm, top=20mm, right=15mm, bottom=20mm, nohead, nofoot]{geometry}
+\DeclareUnicodeCharacter{2212}{-}
+\usepackage[]{graphicx}
+\begin{document}
+	
+	\thispagestyle{empty}
+	\begin{center}
+		{\LARGE
+			Московский государственный технический университет имени Н.Э. Баумана\\
+		}
+		
+		\vspace{10mm}
+		
+		Факультет: {\bf <<Фундаментальные науки>>}\\
+		Кафедра: {\bf <<Математическое моделирование>>}
+		
+		\vspace{50mm}
+		
+		{\LARGE\bf Численные методы решения задач теории управления\\[1em]}
+		{\Large Отчет по домашней работе №2\\[0.5em]}
+		%{\Large <<Изучение методов интерполяции кубическими сплайнами>>\\[2em]}
+		%{\Large\textsl{на тему:}\\[0.5em]}
+		%{\Large\bf <<\\[0.5em]
+			%>>\\[0.5em]}
+		
+		\vspace{5mm}
+		
+		{\Large\bf Вариант \textnumero 1}
+		
+		\vspace{25mm}
+		
+		\begin{tabular}{lll}
+			Ф.И.О.  студента: & {\bf Арцибасов А.В.} \\
+			\\
+			Ф.И.О. преподавателя: & {\bf Тверская Е.С.}\\
+		\end{tabular}
+		\vspace{34mm}
+		
+		{\Large\textsl{2023 г.}}
+		
+	\end{center}
+	\pagebreak
+	\tableofcontents
+	\newpage	
+	\begin{center}
+		\section{Постановка задачи}
+	\end{center}
+	\begin{center}
+		\textbf{Вариант 1}
+	\end{center}
+
+	1. Найдите численное решение следующей краевой задачи для уравнения Лапласа в прямоугольнике:
+	$$\Delta u=0,\quad 0<x<a, \quad 0<y<b;$$
+	$$u_x'\vert_{x=0}=-\frac{1}{2b}\sin{\frac{5\pi y}{2b}}, \quad u_x'\vert_{x=a}=\sin{\frac{7\pi y}{2b}}, \quad u\vert_{y=0}=0, \quad u_y'\vert_{y=b}=0.$$
+	Постройте график данного решения. Проверьте полученные результаты решив данную задачу методом разделения переменных.\newline
+	
+	2. Найдите численное решение следующей задачи для волнового уравнения:
+	$$ u_{tt}''=u_{xx}'', \quad x>0, \quad t>0;$$
+	$$ u\vert_{x=0}=0, \quad u\vert_{t=0}=\varphi(x-2), \quad u_t'\vert_{t=0}=0,$$
+	где 
+	$$\varphi(x) = \Lambda(x).$$
+	Пояснить, какое граничное условие можно взять при $x\rightarrow +\infty$. Оцените область, в которой ищется решение данной задачи. Какое влияние на результат оказывает изменение этой области. Постройте график данного решения. Проверьте полученные результаты решив данную задачу с использование формулы Даламбера.\newline
+	\textbf{Замечание:}\newline
+	$$\text{rect} = \eta(x+1/2) - \eta(x-1/2),$$
+	$$\Lambda(x) = (x-1)\eta(x-1) - 2x\eta(x) + (x+1)\eta(x+1).$$
+	\newline
+	
+	3. Найдите численное решение следующей задачи для уравнения теплопроводности:
+	$$ u_t' = u_{xx}'', \quad x\in\mathbb{R}, \quad t>0;$$
+	$$ u\vert_{t=0}=\exp(-2x^2).$$
+	Пояснить, какие граничные условия можно взять при $x\rightarrow +\infty$ и при $x\rightarrow -\infty$. Оцените область, в которой ищется решение данной задачи. Какое влияние оказывает изменение этой области. Постройте график данного решения. Проверьте полученные результаты решив данную задачу с использованием преобразования Фурье.\newline
+	
+	\newpage
+	\begin{center}
+		\section{Ход работы}
+	\end{center}
+	\textbf{Задание 1}\newline
+	Зададим равномерные сетки по осям $x$ и $y$, с шагами соответственно равными $h$ и $\tau$. Пусть всего число узлов по оси $x$ равно $n+1$, а по оси $y$ равно $m+1$. Разностные аналоги для граничных условий примут вид:
+	$$u_x'\vert_{x=0}=-\frac{1}{2b}\sin{\frac{5\pi y}{2b}}\quad \leftrightarrow\quad \frac{u_{2,j}-u_{1,j}}{h} = -\frac{1}{2b}\sin{\frac{5\pi y_j}{2b}} \quad \Rightarrow \quad u_{1,j} = u_{2,j}+\frac{h}{2b}\sin{\frac{5\pi y_j}{2b}},$$
+	
+	$$u_x'\vert_{x=a}=\sin{\frac{7\pi y}{2b}} \quad\leftrightarrow\quad \frac{u_{n+1,j}-u_{n,j}}{h} = \sin{\frac{7\pi y_j}{2b}} \quad\Rightarrow\quad  u_{n+1,j} = u_{n,j} + h\sin{\frac{7\pi y_j}{2b}},$$
+	
+	$$ u\vert_{y=0}=0 \quad\leftrightarrow\quad u_{i,1}=0,$$
+	
+	$$ u_y'\vert_{y=b}=0 \quad\leftrightarrow\quad \frac{u_{i,m+1} - u_{i,m}}{\tau} = 0 \quad\Rightarrow\quad u_{i,m+1} = u_{i,m}.$$
+	
+	Выберем шаблон для составления разностной схемы, который представлен на рис.~\ref{fig:image1}.
+	
+	\begin{figure}[h]
+		\centering{\includegraphics[scale=0.9]{Scheme1.pdf}}
+		\caption{Шаблон для задания 1}
+		\label{fig:image1}
+	\end{figure}
+
+	Исходное эллиптическое уравнение заменим на разностный аналог на этом шаблоне:
+	$$ \frac{u_{i+1,j} - 2u_{i,j} + u_{i-1,j}}{h^2} + \frac{u_{i,j+1} - 2u_{i,j} + u_{i,j-1}}{\tau^2}.$$
+	Выразим $u_{i,j}$:
+	$$u_{i,j}\bigg{(}-\frac{2}{h^2}-\frac{2}{\tau^2}\bigg{)} + \frac{u_{i+1,j} + u_{i-1,j}}{h^2} + \frac{u_{i,j+1} + u_{i,j-1}}{\tau^2}$$
+	$$\Rightarrow\quad 2u_{i,j}\bigg{(}\frac{\tau^2+h^2}{h^2\tau^2}\bigg{)} = \frac{u_{i+1,j} + u_{i-1,j}}{h^2} + \frac{u_{i,j+1} + u_{i,j-1}}{\tau^2}$$
+	$$\Rightarrow\quad u_{i,j} = \frac{1}{2}\bigg{(}\frac{h^2\tau^2}{\tau^2+h^2}\bigg{)}\bigg{(}\frac{u_{i+1,j} + u_{i-1,j}}{h^2} + \frac{u_{i,j+1} + u_{i,j-1}}{\tau^2}\bigg{)}$$
+	$$\Rightarrow\quad u_{i,j} = \frac{1}{2}\bigg{(}\frac{1}{\tau^2+h^2}\bigg{)}(\tau^2(u_{i+1,j} + u_{i-1,j}) + h^2(u_{i,j+1} + u_{i,j-1})).$$
+	\newpage
+	Таким образом, мы выразили $u_{i,j}$ через соседние компоненты шаблона. Это соотношение можно использовать для решения СЛАУ методом Якоби. То есть, выбрать начальное приближение $u^{(0)}_{i,j}$, такое, которое удовлетворяет граничным условиям, а затем использовать полученное соотношение для получения элементов $u^{(1)}_{i,j}, \quad i=\overline{2,n}, j=\overline{2,m}$. Оставшиеся элементы $u^{(1)}_{i,j}$ (те, что на границе) можно выразить через полученные значения с помощью граничных условий. Итерационный процесс продолжаем до тех пор, пока не выполнется неравенство $\max\limits_{i,j}|u^{(k)}_{i,j}-u^{(k-1)}_{i,j}| < \varepsilon$.
+	
+	Результаты численного решения (при $a=10$, $b=5$, $h=0.1$, $\tau=0.1$) представлены на рис.~\ref{fig:image2}.
+	
+	\begin{figure}[h]
+		\centering{\includegraphics[scale=0.7]{sol11.png}}
+		\caption{Сравнение численного и аналитического решений}
+		\label{fig:image2}
+	\end{figure}
+	\newpage
+	
+	
+	
+	\textbf{Задание 2}\newline
+	Аналогично предыдущему заданию, задаем равномерные сетки по соответствующим осям.\newline
+	
+    Запишем разностные аналоги дня начальных и граничных условий:
+    $$ u\vert_{x=0}=0 \quad\leftrightarrow\quad u_{1,j}=0,$$
+	$$ u\vert_{t=0}=\varphi(x-2) \quad\leftrightarrow\quad u_{i,1}=\varphi(x_i-2),$$
+	$$ u_t'\vert_{t=0}=0 \quad\leftrightarrow\quad \frac{u_{i,2} - u_{i,1}}{\tau} = 0 \quad\Rightarrow\quad  u_{i,2} = u_{i,1}.$$
+	Помимо этих ограничений, можно задать еще одно:
+	$$ u\vert_{x=a}=0 \quad\leftrightarrow\quad u_{n+1,j}=0.$$
+	Это условие возникает из следующих соображений: для любого фиксированного момента времени $t>0$ $u(x,t)\rightarrow0, \quad x\rightarrow+\infty$. Связано это с тем, что волновой процесс распространяется с фиксированной скоростью (в нашем случае скорость равна 1). Соответственно на бесконечном отдолении волновой процесс никак себя не будет проявлять при любом фиксированом $t>0$. Однако использование этого условия только тогда будет давать корректное решение, когда выбраны такие $a$ и $b$, что волновой процесс не дойдет до границы $x=a$ в момент времени $t=b$.\newline
+	
+	Полученных условий достаточно, чтобы использовать явный разностный метод. Аналогично предыдущему пункту выбираем шаблон в виде "креста". Из него можно выразить элемент $u_{i,j+1}$:
+	$$\frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{\tau^2} = \frac{u_{i,j+1}-2u_{i,j}+u_{i,j-1}}{h^2}$$
+	$$\Rightarrow\quad\frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{\tau^2} = \frac{u_{i,j+1}}{h^2}+\frac{-2u_{i,j}+u_{i,j-1}}{h^2}$$
+	$$\Rightarrow\quad\frac{u_{i,j+1}}{h^2} = \frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{\tau^2} -\frac{-2u_{i,j}+u_{i,j-1}}{h^2}$$
+	$$\Rightarrow\quad u_{i,j+1} = \bigg{(}\frac{h}{\tau}\bigg{)}^2(u_{i+1,j}-2u_{i,j}+u_{i-1,j}) + 2u_{i,j} - u_{i,j-1}.$$
+	Сравнение численного решения и аналитического представлено на рис.~\ref{fig:image3}.\newpage
+	
+	\begin{figure}[h]
+		\centering{\includegraphics[scale=0.63]{sol22.png}}
+		\caption{Сравнение численного и аналитического решений}
+		\label{fig:image3}
+	\end{figure}
+	\newpage
+ 	\textbf{Задание 3}\newline
+ 	Вводим равномерные сетки по оси $x$ и по оси $t$. На этот раз рассматриваем решение на промежутке $[-a, a]$ по $x$. Запишем разностный аналог начального условия
+ 	$$ u\vert_{t=0}=\exp(-2x^2) \quad\leftrightarrow\quad u_{i,1} = \exp(-2x_i^2).$$
+ 	Помимо этого, можно ввести еще два дополнительных условия:
+ 	$$ u\vert_{x=-a}=0 \quad\leftrightarrow\quad u_{1,j} = 0,$$
+ 	$$ u\vert_{x=a}=0 \quad\leftrightarrow\quad u_{n+1,j} = 0.$$
+ 	Их использование обусловлено по следующей причине: несмотря на то, что уравнение теплопроводности описывает распространение тепла с беконечно большой скоростью, передаваемое тепло на границы будет не столь существенным (если мы рассматриваем небольшие промежутки времени t). Поскольку в самом начале на границах значение решения было невелико (почти равно $0$), то решение в этих метах не сильно изменится, и, при составлении разностной схемы, значения на границе можно принять тождественно равными $0$.\newline
+ 	
+ 	Запишем разностный аналог для уравнения теплопроводности, основанный на шаблоне симметричной схемы (рис.~\ref{fig:image4}).
+	
+	\begin{figure}[h]
+		\centering{\includegraphics[scale=0.9]{Scheme2.pdf}}
+		\caption{Шаблон для задания 3}
+		\label{fig:image4}
+	\end{figure}
+
+    $$ \frac{1}{\tau}(u_{i,j+1}-u_{i,j}) = \frac{1}{2h^2}(u_{i+1,j+1} - 2u_{i,j+1} + u_{i-1,j+1}) + \frac{1}{2h^2}(u_{i+1,j} - 2u_{i,j} + u_{i-1,j})$$
+    $$ \Rightarrow -\frac{1}{2h^2}u_{i-1,j+1} + \bigg{(}\frac{1}{\tau} + \frac{1}{h^2}\bigg{)}u_{i,j+1} -\frac{1}{2h^2}u_{i+1,j+1}  = \frac{1}{2h^2}u_{i-1,j} + \bigg{(}\frac{1}{\tau} - \frac{1}{h^2}\bigg{)}u_{i,j} + \frac{1}{2h^2}u_{i+1,j}.$$\newline
+    
+    При $i=2$, $u_{i-1,j+1}=u_{1,j+1}$ - известна из граничных условий
+    $$ \Rightarrow \bigg{(}\frac{1}{\tau} + \frac{1}{h^2}\bigg{)}u_{2,j+1} -\frac{1}{2h^2}u_{3,j+1}  = \frac{1}{2h^2}u_{1,j} + \bigg{(}\frac{1}{\tau} - \frac{1}{h^2}\bigg{)}u_{2,j} + \frac{1}{2h^2}u_{3,j} + \frac{1}{2h^2}u_{1,j+1}.$$
+    
+    Также при $i=n$, $u_{i+1,j+1}=u_{n+1,j+1}$ - известна из граничных условий
+    $$\Rightarrow -\frac{1}{2h^2}u_{n-1,j+1} + \bigg{(}\frac{1}{\tau} + \frac{1}{h^2}\bigg{)}u_{n,j+1}  = \frac{1}{2h^2}u_{n-1,j} + \bigg{(}\frac{1}{\tau} - \frac{1}{h^2}\bigg{)}u_{n,j} + \frac{1}{2h^2}u_{n+1,j} + \frac{1}{2h^2}u_{n+1,j+1}.$$
+    
+    Получаем следующую систему для нахождения решения на новом слое:
+    \begin{equation}
+    	\begin{cases}
+    		\bigg{(}\frac{1}{\tau} + \frac{1}{h^2}\bigg{)}u_{2,j+1} -\frac{1}{2h^2}u_{3,j+1}  = \frac{1}{2h^2}u_{1,j} + \bigg{(}\frac{1}{\tau} - \frac{1}{h^2}\bigg{)}u_{2,j} + \frac{1}{2h^2}u_{3,j} + \frac{1}{2h^2}u_{1,j+1},\\
+    		
+    		-\frac{1}{2h^2}u_{i-1,j+1} + \bigg{(}\frac{1}{\tau} + \frac{1}{h^2}\bigg{)}u_{i,j+1} -\frac{1}{2h^2}u_{i+1,j+1}  = \frac{1}{2h^2}u_{i-1,j} + \bigg{(}\frac{1}{\tau} - \frac{1}{h^2}\bigg{)}u_{i,j} + \frac{1}{2h^2}u_{i+1,j} \quad i=\overline{3,n-1},\\
+    		
+    		-\frac{1}{2h^2}u_{n-1,j+1} + \bigg{(}\frac{1}{\tau} + \frac{1}{h^2}\bigg{)}u_{n,j+1}  = \frac{1}{2h^2}u_{n-1,j} + \bigg{(}\frac{1}{\tau} - \frac{1}{h^2}\bigg{)}u_{n,j} + \frac{1}{2h^2}u_{n+1,j} + \frac{1}{2h^2}u_{n+1,j+1}.
+    	\end{cases}\notag
+    \end{equation}
+
+    Матрица системы трехдиагональная и имеет вид:\newline
+    $$
+    \begin{pmatrix}
+    	\frac{1}{\tau} + \frac{1}{h^2} & -\frac{1}{2h^2} & 0 & 0 & ... & 0\\
+    	-\frac{1}{2h^2} & \frac{1}{\tau} + \frac{1}{h^2} & -\frac{1}{2h^2} & 0 & ... & 0\\
+    	0 & -\frac{1}{2h^2} & \frac{1}{\tau} + \frac{1}{h^2} & -\frac{1}{2h^2} & ... & 0\\
+    	... & ... & ... & ... & ... & ...\\
+    	0 & 0 & 0 & 0 & ... & \frac{1}{\tau} + \frac{1}{h^2}
+    \end{pmatrix}.
+    $$
+    
+    Вектор правой части системы на каждом слое разный, и выглядит следующим образом:
+    $$
+    \begin{pmatrix}
+    	\frac{1}{2h^2}u_{1,j} + \bigg{(}\frac{1}{\tau} - \frac{1}{h^2}\bigg{)}u_{2,j} + \frac{1}{2h^2}u_{3,j} + \frac{1}{2h^2}u_{1,j+1}\\
+    	
+    	\frac{1}{2h^2}u_{2,j} + \bigg{(}\frac{1}{\tau} - \frac{1}{h^2}\bigg{)}u_{3,j} + \frac{1}{2h^2}u_{4,j}\\
+    	
+    	\frac{1}{2h^2}u_{3,j} + \bigg{(}\frac{1}{\tau} - \frac{1}{h^2}\bigg{)}u_{4,j} + \frac{1}{2h^2}u_{5,j}\\
+    	
+    	...\\
+    	
+    	\frac{1}{2h^2}u_{n-1,j} + \bigg{(}\frac{1}{\tau} - \frac{1}{h^2}\bigg{)}u_{n,j} + \frac{1}{2h^2}u_{n+1,j} + \frac{1}{2h^2}u_{n+1,j+1}
+    \end{pmatrix}.
+    $$
+    
+    Решить систему с трехдиагональной матрицей можно с помощью метода прогонки. Результатом будет вектор столбец решения: $(u_{2,j+1}, u_{3,j+1}, ... ,u_{n,j+1})^{\text{T}}$.\newline
+    
+    Важно заметить, что чем больше будет выбран параметр $a$ границы области по оси $x$, тем больше будет походить численное решение на точное. Отобразим численное решение и аналитическое на одном графике (рис.~\ref{fig:image5}). Параметр $a$ был выбран равным 2.
+    
+    \begin{figure}[h]
+    	\centering{\includegraphics[scale=0.4]{sol31.png}}
+    	\caption{Сравнение численного и аналитического решений при $a=2$}
+    	\label{fig:image5}
+    \end{figure}\newpage
+    Как мы видим, решения сильно отличаются. Но если взять параметр $a$ побольше (например $a=6$), то решения будут достаточно близки (рис.~\ref{fig:image6}).
+    \begin{figure}[h]
+    	\centering{\includegraphics[scale=0.44]{sol32.png}}
+    	\caption{Сравнение численного и аналитического решений при $a=6$}
+    	\label{fig:image6}
+    \end{figure}
+	\newpage
+	\section{Заключение}
+	В процессе работы были изучены методы численного решения дифференциальных уравнений в частных производных.\newpage
+	
+	\section{Приложение}
+	Вывод аналитических решений.
+	\begin{figure}[h]
+		\centering{\includegraphics[scale=0.41]{resh1.pdf}}
+	\end{figure}
+	\begin{figure}[h]
+		\centering{\includegraphics[scale=0.46]{resh2.pdf}}
+	\end{figure}
+	\begin{figure}[h]
+		\centering{\includegraphics[scale=0.46]{resh3.pdf}}
+	\end{figure}
+	\begin{figure}[h]
+		\centering{\includegraphics[scale=0.46]{resh4.pdf}}
+	\end{figure}
+	\begin{figure}[h]
+		\centering{\includegraphics[scale=0.46]{resh5.pdf}}
+	\end{figure}
+	\begin{figure}[h]
+		\centering{\includegraphics[scale=0.46]{resh6.pdf}}
+	\end{figure}
+	\begin{figure}[h]
+		\centering{\includegraphics[scale=0.46]{resh7.pdf}}
+	\end{figure}
+
+\end{document}	

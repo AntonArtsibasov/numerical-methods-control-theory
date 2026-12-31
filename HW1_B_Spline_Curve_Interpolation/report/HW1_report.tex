@@ -1,0 +1,131 @@
+\documentclass{article}
+\usepackage[russian]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[left=30mm, top=20mm, right=15mm, bottom=20mm, nohead, nofoot]{geometry}
+\DeclareUnicodeCharacter{2212}{-}
+\usepackage[]{graphicx}
+\begin{document}
+	
+	\thispagestyle{empty}
+	\begin{center}
+		{\LARGE
+			Московский государственный технический университет имени Н.Э. Баумана\\
+		}
+		
+		\vspace{10mm}
+		
+		Факультет: {\bf <<Фундаментальные науки>>}\\
+		Кафедра: {\bf <<Математическое моделирование>>}
+		
+		\vspace{50mm}
+		
+		{\LARGE\bf Численные методы решения задач теории управления\\[1em]}
+		{\Large Отчет по домашней работе №1\\[0.5em]}
+		{\Large <<Изучение методов интерполяции кубическими сплайнами>>\\[2em]}
+		%{\Large\textsl{на тему:}\\[0.5em]}
+		%{\Large\bf <<\\[0.5em]
+			%>>\\[0.5em]}
+		
+		\vspace{5mm}
+		
+		{\Large\bf Вариант \textnumero 1}
+		
+		\vspace{25mm}
+		
+		\begin{tabular}{lll}
+			Ф.И.О.  студента: & {\bf Арцибасов А.В.} \\
+			\\
+			Ф.И.О. преподавателя: & {\bf Тверская Е.С.}\\
+		\end{tabular}
+		\vspace{34mm}
+		
+		{\Large\textsl{2023 г.}}
+		
+	\end{center}
+	\pagebreak
+	\tableofcontents
+	\newpage	
+	\begin{center}
+		\section{Постановка задачи}
+	\end{center}
+	\begin{center}
+		\textbf{Задание 1}
+	\end{center}
+	\textbf{Цель работы:} Изучение метода интерполяции кубическими сплайнами замкнутых кривых на плоскости.\\
+	\\
+	\textbf{Содержание работы:}	
+	\begin{enumerate}
+		\item Реализовать алгоритм построения кубических сплайнов для замкнутых кривых.
+		\item Отладить алгоритм на тестовых примерах, построив интерполянты для окружности, кардиоиды, астроиды.
+		\item Для своего варианта построить с помощью реализованного алгоритма кривую, заданную набором точек на плоскости.
+	\end{enumerate}
+	\begin{center}
+		\textbf{Задание 2}
+	\end{center}
+	\textbf{Цель работы:} Изучение метода интерполяции кубическими сплайнами кривых (кривые не замкнуты) на плоскости.\\
+	\\
+	\textbf{Содержание работы:}	
+	\begin{enumerate}
+		\item Реализовать алгоритм построения кубических сплайнов для указанных кривых.
+		\item Отладить алгоритм на тестовых примерах.
+		\item Для своего варианта построить с помощью реализованного алгоритма кривую, заданную набором точек на плоскости.
+	\end{enumerate}	
+	\newpage
+	\begin{center}
+		\section{Теория}
+	\end{center}
+	Базисные $B$-сплайны задаются формулой:
+	$$ \tilde{B}_n^i(x) = \varphi[x,x_i,...,x_{n+i+1}] = (-1)^{n+1}(n+1)\sum\limits_{p=i}^{n+i+1}\frac{(x-x_p)^n_+}{w'_{n+1}(x_p)},$$
+	где
+	$$w(x) = \prod\limits_{q=i}^{i+n+1}(x-x_q).$$
+	В свою очередь нормализованные $B$-сплайны определяются как
+	$$B_n^i(x) = \frac{x_{i+n+1} - x_i}{n+1}\tilde{B}_n^i(x).$$
+	И для них справедливо соотношение:
+	$$B_n^i(x) = \frac{x-x_i}{x_{i+n} - x_i} B_{n-1}^i(x) + \frac{x_{i+n+1} - x}{x_{i+n+1} - x_{i+1}}B_{n-1}^{i+1}(x).$$
+	Пусть $P_i = (x_i, y_i)$, $i=\overline{1,m}$ --- исходный набор точек на плоскости. Соответствующий набор точек можно приблизить функцией:
+	$$C(t) = \sum\limits_{i=1}^m P_i B_n^i(t).$$ 
+	
+	\newpage
+	\begin{center}
+		\section{Графики}
+	\end{center}
+	\begin{figure}[h]
+		\centering{\includegraphics[scale=0.45]{circle.pdf}}
+		\caption{Окружность}
+		\label{fig:image}
+	\end{figure}
+	\begin{figure}[h]
+		\centering{\includegraphics[scale=0.45]{cardioid.pdf}}
+		\caption{Кардиоида}
+		\label{fig:image}
+	\end{figure}
+	\newpage
+	\begin{figure}[h]
+		\centering{\includegraphics[scale=0.45]{astroid.pdf}}
+		\caption{Астроид}
+		\label{fig:image}
+	\end{figure}
+	\begin{figure}[h]
+		\centering{\includegraphics[scale=0.45]{curl1.pdf}}
+		\caption{Индивидуальный вариант}
+		\label{fig:image}
+	\end{figure}
+	\newpage
+	\begin{figure}[h]
+		\centering{\includegraphics[scale=0.45]{spiral.pdf}}
+		\caption{Спираль}
+		\label{fig:image}
+	\end{figure}
+	\begin{figure}[h]
+		\centering{\includegraphics[scale=0.45]{curl2.pdf}}
+		\caption{Индивидуальный вариант}
+		\label{fig:image}
+	\end{figure}
+	
+	\newpage
+	\section{Заключение}
+	В процессе работы был изучен метод интерполяции базисными сплайнами замкнутых и незамкнутых кривых.
+\end{document}	
